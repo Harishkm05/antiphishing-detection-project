@@ -1,0 +1,12 @@
+.venv/
+.vscode/
+__pycache__/
+backend/__pycache__/
+.env
+backend/.env
+*.db
+*.pyc
+backend/phishing.db
+tmp/
+*.tmp
+temp/
