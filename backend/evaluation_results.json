@@ -1,0 +1,67 @@
+{
+    "overall": {
+        "accuracy": 0.5714285714285714,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "confusion_matrix": [
+            [
+                4,
+                0
+            ],
+            [
+                3,
+                0
+            ]
+        ]
+    },
+    "url": {
+        "accuracy": 0.6666666666666666,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "confusion_matrix": [
+            [
+                2,
+                0
+            ],
+            [
+                1,
+                0
+            ]
+        ]
+    },
+    "email": {
+        "accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "confusion_matrix": [
+            [
+                1,
+                0
+            ],
+            [
+                1,
+                0
+            ]
+        ]
+    },
+    "sms": {
+        "accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1_score": 0.0,
+        "confusion_matrix": [
+            [
+                1,
+                0
+            ],
+            [
+                1,
+                0
+            ]
+        ]
+    },
+    "notice": "NOTICE: The seed dataset contains 34 samples (14 URL, 10 Email, 10 SMS). While these metrics are computed using an 80/20 stratified split, this dataset size is too small for a statistically meaningful research evaluation."
+}

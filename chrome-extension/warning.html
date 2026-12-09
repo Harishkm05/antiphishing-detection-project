@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Security Alert - Phishing Protection</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="warning-page-wrapper">
+        <!-- Main Intervention Card -->
+        <div id="alertCard" class="glass-card warning-container">
+            <!-- Loading Indicator -->
+            <div id="loaderSection" class="spinner-container">
+                <div class="spinner"></div>
+                <h3 style="font-weight: 600;">Evaluating website safety...</h3>
+                <p class="warning-subtitle" id="loaderUrl" style="word-break: break-all; font-family: monospace; font-size: 0.8rem; max-width: 400px;"></p>
+            </div>
+
+            <!-- Warning Alert Section (Hidden initially) -->
+            <div id="warningSection" class="hidden">
+                <!-- Icon -->
+                <span id="warningIcon" class="warning-icon">⚠️</span>
+                
+                <!-- Title -->
+                <h1 id="warningTitle" class="warning-title">Suspicious Website</h1>
+                
+                <!-- Subtitle -->
+                <p id="warningSubtitle" class="warning-subtitle">
+                    This website has been flagged by our phishing detection system.
+                </p>
+                
+                <!-- Score Badge -->
+                <div id="scoreBadge" class="warning-score-badge">
+                    Safety Score: --/100
+                </div>
+
+                <!-- Info Box (List of Warnings) -->
+                <div id="infoBox" class="warning-info-box">
+                    <!-- Dynamic details will be injected here -->
+                </div>
+
+                <!-- Buttons Group -->
+                <div class="warning-btn-group">
+                    <button id="primaryBtn" class="btn btn-success">
+                        Go Back to Safety
+                    </button>
+                    
+                    <button id="secondaryBtn" class="btn btn-secondary">
+                        Report Website
+                    </button>
+                    
+                    <button id="tertiaryBtn" class="btn btn-secondary hidden">
+                        Continue Anyway
+                    </button>
+                </div>
+
+                <!-- Risk Confirmation Link (Dangerous websites only) -->
+                <div id="dangerousRiskArea" class="warning-confirm-overlay hidden">
+                    If you are certain this website is safe, you can 
+                    <span id="riskLink" class="risk-link">continue at your own risk</span>.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reporter Details Modal (Photo 2 Replication) -->
+    <div id="reporterModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submit Report Details</h2>
+                <button id="closeModalBtn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                <p>Please provide threat details and your contact information.</p>
+
+                <div class="input-group">
+                    <label for="modalName">Full Name *</label>
+                    <input type="text" id="modalName" placeholder="John Doe" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalEmail">Email Address *</label>
+                    <input type="email" id="modalEmail" placeholder="john@example.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalPhone">Phone Number *</label>
+                    <input type="tel" id="modalPhone" placeholder="+1234567890" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalThreatType">Threat Type *</label>
+                    <select id="modalThreatType" required>
+                        <option value="url" selected>Web URL</option>
+                        <option value="email">Email Content</option>
+                        <option value="sms">SMS Message</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalContent">Reported Content/URL *</label>
+                    <textarea id="modalContent" placeholder="Enter content or URL" required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalReason">Reason *</label>
+                    <input type="text" id="modalReason" placeholder="e.g. Phishing bypass warning check" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalDescription">Description *</label>
+                    <textarea id="modalDescription" placeholder="Provide more details..." required></textarea>
+                </div>
+
+                <button id="submitReportBtn" class="btn btn-primary btn-block">Confirm & Submit Report</button>
+                <div id="modalSuccess" class="report-success-msg hidden">Website reported successfully.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="warning.js"></script>
+</body>
+</html>

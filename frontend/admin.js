@@ -7,6 +7,9 @@ if (!sessionStorage.getItem('adminToken')) {
 
 // DOM Elements
 const totalCount = document.getElementById('totalCount');
+const urlCount = document.getElementById('urlCount');
+const emailCount = document.getElementById('emailCount');
+const smsCount = document.getElementById('smsCount');
 const pendingCount = document.getElementById('pendingCount');
 const resolvedCount = document.getElementById('resolvedCount');
 const reportsTableBody = document.getElementById('reportsTableBody');
@@ -27,7 +30,6 @@ async function loadDashboard() {
         await Promise.all([fetchStats(), fetchReports()]);
     } catch (error) {
         console.error("Failed to load dashboard data:", error);
-        // Do not spam alerts if backend is simply off, but good for debugging
     }
 }
 
@@ -38,8 +40,71 @@ async function fetchStats() {
     
     const data = await response.json();
     totalCount.textContent = data.total;
+    urlCount.textContent = data.url_reports;
+    emailCount.textContent = data.email_reports;
+    smsCount.textContent = data.sms_reports;
     pendingCount.textContent = data.pending;
     resolvedCount.textContent = data.resolved;
+}
+
+const REPORT_TIMEZONE = 'Asia/Kolkata';
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Parses backend report timestamps (UTC with Z, timezone-aware ISO, or legacy naive UTC)
+ * into a Date without double-applying offsets.
+ */
+function parseReportTimestamp(timestamp) {
+    if (!timestamp) return null;
+    if (timestamp instanceof Date) return timestamp;
+
+    let normalized = String(timestamp).trim();
+    if (!normalized) return null;
+
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(normalized)) {
+        normalized = normalized.replace(' ', 'T');
+    }
+
+    const hasTimezone = /(Z|[+-]\d{2}:?\d{2})$/i.test(normalized);
+    return new Date(hasTimezone ? normalized : `${normalized}Z`);
+}
+
+/**
+ * Formats a timestamp in Indian Standard Time (Asia/Kolkata) as "31 Oct 2026" and "11:20 AM".
+ */
+function formatReportTimestampIST(timestamp) {
+    const dateObj = parseReportTimestamp(timestamp);
+    if (!dateObj || Number.isNaN(dateObj.getTime())) {
+        return { dateStr: '-', timeStr: '' };
+    }
+
+    const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: REPORT_TIMEZONE,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(dateObj);
+
+    const map = {};
+    for (const part of parts) {
+        map[part.type] = part.value;
+    }
+
+    const day = Number(map.day);
+    const month = SHORT_MONTHS[Number(map.month) - 1] || '';
+    const year = map.year;
+    let hours = Number(map.hour) % 24;
+    const minutes = String(map.minute).padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+
+    return {
+        dateStr: `${day} ${month} ${year}`,
+        timeStr: `${hours}:${minutes} ${ampm}`
+    };
 }
 
 // Fetch list of all reports
@@ -57,7 +122,7 @@ async function fetchReports() {
 
     if (reports.length === 0) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td colspan="5" style="text-align: center; color: var(--text-muted);">No reports found</td>`;
+        tr.innerHTML = `<td colspan="11" style="text-align: center; color: var(--text-muted);">No reports found</td>`;
         reportsTableBody.appendChild(tr);
         return;
     }
@@ -66,8 +131,8 @@ async function fetchReports() {
     reports.forEach(report => {
         const tr = document.createElement('tr');
         
-        const dateObj = new Date(report.timestamp);
-        const dateStr = dateObj.toLocaleDateString() + ' ' + dateObj.toLocaleTimeString();
+        const { dateStr, timeStr } = formatReportTimestampIST(report.timestamp);
+        const formattedDateHtml = `<div class="date-cell"><div>${dateStr}</div><div class="time-muted">${timeStr}</div></div>`;
 
         // format badge
         let badgeClass = 'badge-pending';
@@ -81,28 +146,80 @@ async function fetchReports() {
         let forwardDisabled = (report.status !== 'pending') ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
         
         let actionHtml = `
-            <div style="display: flex; gap: 0.5rem; justify-content: flex-start;">
-                <button class="btn-resolve" onclick="resolveReport(${report.id})" ${resolveDisabled}>Mark Resolved</button>
-                <button class="btn-forward" onclick="forwardReport(${report.id})" ${forwardDisabled}>Forward</button>
+            <div class="action-cell">
+                <button class="btn-resolve" onclick="resolveReport(${report.id})" ${resolveDisabled}>✓ Resolve</button>
+                <button class="btn-forward" onclick="forwardReport(${report.id})" ${forwardDisabled}>↗ Forward</button>
             </div>
         `;
 
-        const displayType = report.type ? report.type.toUpperCase() : 'URL';
+        const rName = report.name || 'Anonymous';
+        const rPhone = report.phone || '-';
+        const rEmail = report.email || '-';
+        const rThreatType = (report.type || 'url').toUpperCase();
+        const rContent = report.content;
+        const rReason = report.reason || 'User Flag';
+        const rDesc = report.description || 'No description provided';
+
+        // Styling for threat type badge
+        let threatBadgeColor = 'rgba(59, 130, 246, 0.15);color:#93c5fd;'; // URL blue
+        if (rThreatType === 'EMAIL') {
+            threatBadgeColor = 'rgba(16, 185, 129, 0.15);color:#6ee7b7;'; // Email green
+        } else if (rThreatType === 'SMS') {
+            threatBadgeColor = 'rgba(245, 158, 11, 0.15);color:#fcd34d;'; // SMS yellow
+        }
+
+        // Render URL as link, other types as plain text
+        let contentHtml = '';
+        if (report.type === 'url') {
+            // Ensure URL starts with protocol for valid link redirection
+            let redirectUrl = rContent;
+            if (!rContent.startsWith('http://') && !rContent.startsWith('https://')) {
+                redirectUrl = 'http://' + rContent;
+            }
+            contentHtml = `<a href="${redirectUrl}" target="_blank" style="color: var(--primary-hover); text-decoration: none;">${rContent}</a>`;
+        } else {
+            contentHtml = rContent;
+        }
+
         tr.innerHTML = `
-            <td>#${report.id}</td>
-            <td><span class="badge" style="background:rgba(255,255,255,0.1);color:var(--text-muted);font-weight:600;">${displayType}</span></td>
-            <td style="max-width: 200px; word-break: break-all;">${report.content}</td>
-            <td>${report.reporter_info || 'Anonymous'}</td>
-            <td><span class="badge ${badgeClass}">${displayStatus}</span></td>
-            <td>${dateStr}</td>
-            <td>${actionHtml}</td>
+            <td data-label="ID">#${report.id}</td>
+            <td data-label="Name">
+                <div class="tooltip-wrapper has-tooltip" data-tooltip="${rName.replace(/"/g, '&quot;')}" title="${rName.replace(/"/g, '&quot;')}">
+                    <div class="truncate-cell">${rName}</div>
+                </div>
+            </td>
+            <td data-label="Phone">${rPhone}</td>
+            <td data-label="Email">
+                <div class="tooltip-wrapper has-tooltip" data-tooltip="${rEmail.replace(/"/g, '&quot;')}" title="${rEmail.replace(/"/g, '&quot;')}">
+                    <div class="truncate-cell">${rEmail}</div>
+                </div>
+            </td>
+            <td data-label="Threat Type"><span class="badge" style="background:${threatBadgeColor}font-weight:600;text-transform:uppercase;">${rThreatType}</span></td>
+            <td data-label="Reported Content/URL">
+                <div class="tooltip-wrapper has-tooltip" data-tooltip="${rContent.replace(/"/g, '&quot;')}" title="${rContent.replace(/"/g, '&quot;')}">
+                    <div class="truncate-cell">${contentHtml}</div>
+                </div>
+            </td>
+            <td data-label="Reason">
+                <div class="tooltip-wrapper has-tooltip" data-tooltip="${rReason.replace(/"/g, '&quot;')}" title="${rReason.replace(/"/g, '&quot;')}">
+                    <div class="truncate-cell">${rReason}</div>
+                </div>
+            </td>
+            <td data-label="Description">
+                <div class="tooltip-wrapper has-tooltip" data-tooltip="${rDesc.replace(/"/g, '&quot;')}" title="${rDesc.replace(/"/g, '&quot;')}">
+                    <div class="truncate-cell">${rDesc}</div>
+                </div>
+            </td>
+            <td data-label="Status"><span class="badge ${badgeClass}">${displayStatus}</span></td>
+            <td data-label="Date">${formattedDateHtml}</td>
+            <td data-label="Action">${actionHtml}</td>
         `;
         
         reportsTableBody.appendChild(tr);
     });
 }
 
-// Global resolve function so it can be called from inline onclick handler
+// Global resolve function
 window.resolveReport = async function(id) {
     if (!confirm("Are you sure you want to mark this report as resolved?")) return;
     
@@ -115,18 +232,18 @@ window.resolveReport = async function(id) {
         
         if (!response.ok) throw new Error("Failed to resolve report");
         
-        // Reload dashboard to update stats and table
+        // Reload dashboard
         loadDashboard();
         
     } catch (error) {
         console.error("Error resolving report:", error);
-        alert("Failed to resolve report");
+        alert("Failed to resolve report. Backend server may be offline.");
     }
 };
 
-// Global forward function
+// Global forward function (Simulated cybercrime forwarding)
 window.forwardReport = async function(id) {
-    if (!confirm("Are you sure you want to transfer this report and user details securely to Cyber Crime Authorities?")) return;
+    if (!confirm("Cybercrime Forwarding – Simulation:\nAre you sure you want to transfer this report and user details securely to Cyber Crime Authorities (Simulated)?")) return;
     
     try {
         const response = await fetch(`${API_BASE_URL}/reports/forward`, {
@@ -137,14 +254,14 @@ window.forwardReport = async function(id) {
         
         if (!response.ok) throw new Error("Failed to forward report");
         
-        alert("Report details securely transferred to Cyber Crime.");
+        alert("Cybercrime Forwarding – Simulation:\nReport details successfully transferred to authorities (Simulated).");
         
-        // Reload dashboard to update stats and table
+        // Reload dashboard
         loadDashboard();
         
     } catch (error) {
         console.error("Error forwarding report:", error);
-        alert("Failed to forward report to Cyber Crime.");
+        alert("Failed to forward report. Backend server may be offline.");
     }
 };
 

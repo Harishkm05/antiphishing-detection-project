@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Phishing Protection</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup-body">
+    <!-- Header -->
+    <div class="popup-header">
+        <img src="icons/icon48.png" alt="Logo">
+        <h1>AI Phishing Protection</h1>
+    </div>
+
+    <!-- Content -->
+    <div class="popup-content">
+        <!-- Current Tab URL Section -->
+        <div class="glass-card" style="padding: 12px;">
+            <div class="popup-section-title">Current Website</div>
+            <div id="urlBox" class="popup-url-box">Fetching active tab URL...</div>
+        </div>
+
+        <!-- Prediction Result Section -->
+        <div id="resultCard" class="glass-card" style="padding: 14px; text-align: center;">
+            <div class="popup-section-title" style="margin-bottom: 8px;">Analysis Result</div>
+            
+            <div style="font-size: 1.15rem; font-weight: 700; margin-bottom: 6px;">
+                Safety Score: <span id="scoreVal">--</span>/100
+            </div>
+            
+            <div style="margin-bottom: 4px;">
+                <span id="badgeVal" class="popup-badge badge-safe">SAFE</span>
+            </div>
+        </div>
+
+        <!-- Offline Server Warnings -->
+        <div id="offlineWarning" class="glass-card hidden" style="padding: 12px; border-color: var(--dangerous-border); background-color: var(--dangerous-bg); color: var(--dangerous-color); font-size: 0.8rem;">
+            <span style="font-weight: 700; display: block; margin-bottom: 4px;">FastAPI Server Offline</span>
+            Start the FastAPI server to use phishing detection:
+            <pre style="margin-top: 6px; background: rgba(0,0,0,0.25); padding: 4px; border-radius: 4px; font-family: monospace; font-size: 0.72rem; overflow-x: auto;">cd backend
+uvicorn main:app --reload</pre>
+        </div>
+        
+        <!-- Buttons Group -->
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+            <button id="checkBtn" class="btn btn-primary" disabled>
+                Check Website
+            </button>
+            <button id="reportBtn" class="btn btn-secondary" disabled>
+                Report Website
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="popup-footer">
+        <span>v2.0 (Pre-Navigation)</span>
+        <div class="popup-status-indicator">
+            <span id="statusDot" class="popup-status-dot"></span>
+            <span id="statusText">Checking Backend...</span>
+        </div>
+    </div>
+
+    <!-- Reporter Details Modal (Photo 2 Replication) -->
+    <div id="reporterModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submit Report Details</h2>
+                <button id="closeModalBtn" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body" style="max-height: 280px; overflow-y: auto; padding-right: 5px;">
+                <p>Please provide threat details and your contact information.</p>
+
+                <div class="input-group">
+                    <label for="modalName">Full Name *</label>
+                    <input type="text" id="modalName" placeholder="John Doe" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalEmail">Email Address *</label>
+                    <input type="email" id="modalEmail" placeholder="john@example.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalPhone">Phone Number *</label>
+                    <input type="tel" id="modalPhone" placeholder="+1234567890" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalThreatType">Threat Type *</label>
+                    <select id="modalThreatType" required>
+                        <option value="url" selected>Web URL</option>
+                        <option value="email">Email Content</option>
+                        <option value="sms">SMS Message</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalContent">Reported Content/URL *</label>
+                    <textarea id="modalContent" placeholder="Enter content or URL" required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalReason">Reason *</label>
+                    <input type="text" id="modalReason" placeholder="e.g. False negative classification" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalDescription">Description *</label>
+                    <textarea id="modalDescription" placeholder="Provide more details..." required></textarea>
+                </div>
+
+                <button id="submitReportBtn" class="btn btn-primary btn-block">Confirm & Submit Report</button>
+                <div id="modalSuccess" class="report-success-msg hidden">Website reported successfully.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

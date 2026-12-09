@@ -9,12 +9,19 @@ class PredictRequest(BaseModel):
 class PredictResponse(BaseModel):
     result: str
     score: int
+    type: str
+    explanation: str
 
 # Request/Response schemas for the Report API
 class ReportRequest(BaseModel):
     content: str
     type: str = "url"
     reporter_info: str = "Anonymous"
+    name: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    reason: str | None = None
+    description: str | None = None
 
 class ReportResponse(BaseModel):
     id: int
@@ -23,6 +30,11 @@ class ReportResponse(BaseModel):
     reporter_info: str
     status: str
     timestamp: datetime
+    name: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    reason: str | None = None
+    description: str | None = None
 
     class Config:
         from_attributes = True  # Pydantic v2 compatible

@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - HookHunter</title>
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
+
 <body>
     <nav class="navbar">
         <div class="logo">HookHunter</div>
@@ -21,20 +23,32 @@
     <main class="container admin-container">
         <div class="hero">
             <h1>Admin Dashboard</h1>
-            <p>Manage and review reported URLs from users</p>
+            <p>Manage and review reported threats from users</p>
         </div>
 
-        <div class="stats-grid">
+        <div class="stats-grid stats-container">
             <div class="stat-card">
                 <h3>Total Reports</h3>
                 <h2 id="totalCount">...</h2>
             </div>
+            <div class="stat-card stat-url">
+                <h3>URL Reports</h3>
+                <h2 id="urlCount">...</h2>
+            </div>
+            <div class="stat-card stat-email">
+                <h3>Email Reports</h3>
+                <h2 id="emailCount">...</h2>
+            </div>
+            <div class="stat-card stat-sms">
+                <h3>SMS Reports</h3>
+                <h2 id="smsCount">...</h2>
+            </div>
             <div class="stat-card stat-pending">
-                <h3>Pending reports</h3>
+                <h3>Pending Reports</h3>
                 <h2 id="pendingCount">...</h2>
             </div>
             <div class="stat-card stat-resolved">
-                <h3>Resolved reports</h3>
+                <h3>Resolved Reports</h3>
                 <h2 id="resolvedCount">...</h2>
             </div>
         </div>
@@ -51,25 +65,43 @@
             <!-- Existing Table Section -->
             <div class="table-container">
                 <table class="reports-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Type</th>
-                        <th>Content</th>
-                        <th>Reporter</th>
-                        <th>Status</th>
-                        <th>Date Reported</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="reportsTableBody">
-                    <!-- Rows will be injected by JavaScript -->
-                </tbody>
-            </table>
+                    <colgroup>
+                        <col style="width: 3%;">
+                        <col style="width: 8%;">
+                        <col style="width: 8%;">
+                        <col style="width: 10%;">
+                        <col style="width: 8%;">
+                        <col style="width: 15%;">
+                        <col style="width: 8%;">
+                        <col style="width: 15%;">
+                        <col style="width: 7%;">
+                        <col style="width: 10%;">
+                        <col style="width: 8%;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Threat Type</th>
+                            <th>Reported Content/URL</th>
+                            <th>Reason</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <!-- Rows will be injected by JavaScript -->
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>
 
-    <script src="admin.js?v=5"></script>
+    <script src="admin.js?v=6"></script>
 </body>
+
 </html>

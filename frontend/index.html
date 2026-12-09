@@ -46,6 +46,15 @@
             <div class="result-details">
                 <h2>Classification: <span id="classificationText">Safe</span></h2>
                 <p>Analyzed Content: <span id="analyzedContent" class="text-muted">...</span></p>
+
+
+
+
+
+                <div id="explanationContainer" class="explanation-box">
+                    <h4>Security Analysis Details:</h4>
+                    <p id="explanationText">...</p>
+                </div>
             </div>
 
             <div id="reportActionBox" class="report-box hidden">
@@ -63,30 +72,56 @@
     <div id="reporterModal" class="modal-overlay hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h2>Submit Report Details</h2>
+                <h2>Submit Threat Report</h2>
                 <button id="closeModalBtn" class="btn-close">&times;</button>
             </div>
             <div class="modal-body">
-                <p>Please provide your contact details. This helps our team reach out to you if we need further
-                    information about this false classification.</p>
+                <p>Please review and submit details to report this threat directly to administrators and cyber defense
+                    authorities.</p>
 
                 <div class="input-group">
-                    <label for="modalName">Full Name (Optional)</label>
-                    <input type="text" id="modalName" placeholder="John Doe">
+                    <label for="modalName">Full Name *</label>
+                    <input type="text" id="modalName" placeholder="John Doe" required>
                 </div>
 
                 <div class="input-group">
-                    <label for="modalEmail">Email Address (Optional)</label>
-                    <input type="email" id="modalEmail" placeholder="john@example.com">
+                    <label for="modalEmail">Email Address *</label>
+                    <input type="email" id="modalEmail" placeholder="john@example.com" required>
                 </div>
 
                 <div class="input-group">
-                    <label for="modalPhone">Phone Number (Optional)</label>
-                    <input type="tel" id="modalPhone" placeholder="+1234567890">
+                    <label for="modalPhone">Phone Number *</label>
+                    <input type="tel" id="modalPhone" placeholder="+1234567890" required>
                 </div>
 
-                <button id="submitReportBtn" class="btn-analyze btn-block" style="margin-top: 1rem;">Confirm & Submit
-                    Report</button>
+                <div class="input-group">
+                    <label for="modalThreatType">Threat Type *</label>
+                    <select id="modalThreatType">
+                        <option value="url">Web URL</option>
+                        <option value="email">Email Content</option>
+                        <option value="sms">SMS Message</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalContent">Reported Content / URL *</label>
+                    <textarea id="modalContent" placeholder="Enter or verify content" required></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalReason">Reason for Reporting *</label>
+                    <input type="text" id="modalReason" placeholder="e.g., Phishing attempt, False classification"
+                        required>
+                </div>
+
+                <div class="input-group">
+                    <label for="modalDescription">Description / Observations *</label>
+                    <textarea id="modalDescription" placeholder="Provide extra context about why this is suspicious"
+                        required></textarea>
+                </div>
+
+                <button id="submitReportBtn" class="btn-analyze btn-block"
+                    style="margin-top: 1rem; height: auto; padding: 0.85rem;">Confirm & Submit Report</button>
             </div>
         </div>
     </div>

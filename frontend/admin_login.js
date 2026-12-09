@@ -18,12 +18,6 @@ loginForm.addEventListener('submit', async (e) => {
 
     const pinVal = document.getElementById('pinCode').value.trim();
 
-    // DEFAULT ADMIN PASSCODE BYPASS
-    if (pinVal === '54321') {
-        sessionStorage.setItem('adminToken', 'default-admin-token');
-        window.location.href = 'admin.html';
-        return;
-    }
 
     try {
         const response = await fetch(`${API_BASE_URL}/admin/login-pin`, {
